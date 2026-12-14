@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema Centralizado de Control Operativo - Fuerza Pública de Costa Rica">
+  <title>Acceso | Fuerza Pública - Sistema de Control Operativo</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="auth-page">
+    <!-- Panel institucional lateral -->
+    <aside class="auth-aside">
+      <div class="auth-aside-top">
+        <div class="auth-brand">
+          <img src="assets/emblem.svg" alt="Escudo Ministerio de Seguridad Pública" class="emblem">
+          <div class="auth-brand-text">
+            <span class="overline">República de Costa Rica</span>
+            <p class="name">Ministerio de Seguridad Pública<br>Fuerza Pública</p>
+          </div>
+        </div>
+
+        <p class="overline" style="font-size:11px; letter-spacing:2px; color:#c9b06a; font-weight:600; margin-bottom:14px; display:block;">SISTEMA CENTRALIZADO</p>
+        <h1>Control Operativo<br>Institucional</h1>
+        <p class="lead">Plataforma privada para la administración, supervisión y control operativo de la Fuerza Pública y sus unidades especiales. Acceso exclusivo para personal autorizado.</p>
+
+        <ul class="auth-features">
+          <li>
+            <span class="feat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/><path d="m9 12 2 2 4-5"/></svg>
+            </span>
+            <span><strong style="color:#fff;">Acceso controlado.</strong> Ingreso individual mediante placa y contraseña con permisos por rango.</span>
+          </li>
+          <li>
+            <span class="feat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span><strong style="color:#fff;">Gestión centralizada.</strong> Control de funcionarios, divisiones, expedientes y movimientos.</span>
+          </li>
+          <li>
+            <span class="feat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            </span>
+            <span><strong style="color:#fff;">Trazabilidad.</strong> Registro de auditoría de modificaciones, accesos y acciones administrativas.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="auth-aside-footer">
+        <div class="gold-line">Ministerio de Seguridad Pública · Fuerza Pública</div>
+        <div>Servidor Roleplay Costa Rica · Uso institucional autorizado</div>
+        <div style="margin-top:8px; color:#6f8296;">© 2026 Dirección General de la Fuerza Pública</div>
+      </div>
+    </aside>
+
+    <!-- Panel de acceso -->
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <img src="assets/emblem.svg" alt="Escudo MSP" class="seal-mobile">
+          <p class="overline" style="font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:#a8862f; font-weight:700; margin:0 0 8px;">Acceso seguro</p>
+          <h2>Ingreso al sistema</h2>
+          <p>Identifíquese con su número de placa y contraseña asignada.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" data-tab="login" role="tab">Iniciar sesión</button>
+          <button class="auth-tab" data-tab="activar" role="tab">Activar cuenta</button>
+          <button class="auth-tab" data-tab="recuperar" role="tab">Recuperar acceso</button>
+        </div>
+
+        <div id="auth-alert" class="alert"></div>
+
+        <!-- INICIO DE SESIÓN -->
+        <section id="panel-login" class="auth-panel active">
+          <form id="loginForm" autocomplete="off" novalidate>
+            <div class="form-group">
+              <label for="loginPlaca">Número de placa</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h4"/></svg>
+                </span>
+                <input type="text" id="loginPlaca" name="placa" placeholder="Ingrese su placa" required autocomplete="username" spellcheck="false">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Contraseña</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input type="password" id="loginPassword" name="password" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+                <button type="button" class="input-action toggle-pass" data-target="loginPassword" aria-label="Mostrar contraseña">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="btnLogin">
+              <span>Ingresar al sistema</span>
+            </button>
+          </form>
+
+          <div id="setupBox" class="hidden" style="margin-top:18px; padding:18px; border:1px solid #e6dcc0; border-radius:10px; background:#fcfaf5;">
+            <div style="display:flex; gap:12px; align-items:flex-start;">
+              <span style="color:#a8862f; margin-top:2px; flex-shrink:0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/></svg>
+              </span>
+              <div style="flex:1;">
+                <h3 style="margin:0 0 6px; font-size:15px; color:var(--navy);">Inicialización del sistema</h3>
+                <p style="margin:0 0 14px; font-size:13px; color:var(--muted); line-height:1.7;">No se detectaron cuentas registradas. Cree la cuenta inicial del <strong>Ministro de Seguridad Pública</strong> para comenzar. Esta acción solo está disponible mientras la base esté vacía.</p>
+                <form id="setupForm" autocomplete="off" novalidate>
+                  <div class="form-group">
+                    <label for="setupNombre">Nombre completo</label>
+                    <input type="text" id="setupNombre" placeholder="Nombre del Ministro" required>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="setupPlaca">Placa / identificador</label>
+                      <input type="text" id="setupPlaca" placeholder="Placa institucional" required spellcheck="false">
+                    </div>
+                    <div class="form-group">
+                      <label for="setupPassword">Contraseña</label>
+                      <input type="password" id="setupPassword" placeholder="Mínimo 8 caracteres" required minlength="8">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-gold btn-block" id="btnSetup">Crear cuenta inicial del Ministro</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-note">
+            <span class="note-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </span>
+            <span>Acceso exclusivo para personal autorizado. No se permiten registros públicos ni inicio de sesión con correo o proveedores externos.</span>
+          </div>
+        </section>
+
+        <!-- ACTIVACIÓN DE CUENTA -->
+        <section id="panel-activar" class="auth-panel">
+          <form id="activateForm" autocomplete="off" novalidate>
+            <div class="form-group">
+              <label for="actPlaca">Número de placa</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h4"/></svg>
+                </span>
+                <input type="text" id="actPlaca" placeholder="Ej: FP-001" required spellcheck="false">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="actCodigo">Código de activación</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.743 5.743L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.586a1 1 0 0 1 .293-.707l5.964-5.964A6 6 0 1 1 21 9Z"/></svg>
+                </span>
+                <input type="text" id="actCodigo" placeholder="FP-XXXX-XXXX" required spellcheck="false">
+              </div>
+              <p class="hint">Código de un solo uso entregado personalmente por el Ministro.</p>
+            </div>
+
+            <div class="info-box blue" style="margin-bottom:16px; font-size:12px;">
+              <strong>Procedimiento:</strong> verifique su placa y código. La contraseña inicial es asignada por el Ministro en Administración de Accesos. Si el Ministro le indicó definirla aquí, puede establecerla en este mismo paso.
+            </div>
+
+            <div class="form-group">
+              <label for="actPassword">Contraseña (opcional en verificación)</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input type="password" id="actPassword" placeholder="Mínimo 8 caracteres (opcional)" minlength="8">
+                <button type="button" class="input-action toggle-pass" data-target="actPassword" aria-label="Mostrar contraseña">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="actPassword2">Confirmar contraseña</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 12 2 2 4-5"/><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input type="password" id="actPassword2" placeholder="Repita la contraseña (si la definió)" minlength="8">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="btnActivate">Verificar / Activar cuenta</button>
+          </form>
+          <div class="auth-note">
+            <span class="note-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </span>
+            <span>La activación solo es posible para funcionarios previamente registrados por el Ministro. El código se usa una sola vez. El Ministro puede asignar o restablecer la contraseña inicial.</span>
+          </div>
+        </section>
+
+        <!-- RECUPERAR / ADMIN -->
+        <section id="panel-recuperar" class="auth-panel">
+          <div class="alert alert-info show" style="margin-bottom:18px;">
+            <span class="note-icon" style="flex-shrink:0; margin-top:2px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </span>
+            <span><strong>Restablecimiento controlado.</strong> Por seguridad, las contraseñas no se recuperan por correo. El restablecimiento lo realiza exclusivamente el <strong>Ministro de Seguridad Pública</strong> desde el panel de Administración de Accesos.</span>
+          </div>
+
+          <div style="padding:18px; border:1px solid var(--line); border-radius:10px; background:#fafbfd; margin-bottom:18px;">
+            <h3 style="margin:0 0 8px; font-size:15px; color:var(--navy);">¿Olvidó su contraseña?</h3>
+            <p style="margin:0; font-size:13px; color:var(--muted); line-height:1.7;">Comuníquese con el Ministro de Seguridad Pública para solicitar un restablecimiento. El Ministro generará una contraseña temporal y se la entregará personalmente. Al ingresar, verifique su acceso con la nueva credencial asignada.</p>
+          </div>
+
+          <div style="padding:18px; border:1px solid #e6dcc0; border-radius:10px; background:#fcfaf5;">
+            <div style="display:flex; align-items:flex-start; gap:12px;">
+              <span style="color:#a8862f; margin-top:2px; flex-shrink:0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/></svg>
+              </span>
+              <div>
+                <h3 style="margin:0 0 6px; font-size:15px; color:var(--navy);">Acceso administrativo</h3>
+                <p style="margin:0 0 14px; font-size:13px; color:var(--muted); line-height:1.7;">Entrada dedicada para el Ministro y niveles de administración autorizados. Use sus credenciales institucionales (placa y contraseña).</p>
+                <button type="button" class="btn btn-outline btn-sm" id="goAdminLogin">
+                  Ir a inicio de sesión administrativo
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="auth-links">
+          <span id="authLinkText">¿Problemas para ingresar? </span>
+          <a id="authLinkAction" data-goto="recuperar">Ver opciones de recuperación</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase SDK (compat) - se usa solo si se configura firebase-config.js -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <!-- Appwrite SDK (opcional, para almacenamiento) -->
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/appwrite-config.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
