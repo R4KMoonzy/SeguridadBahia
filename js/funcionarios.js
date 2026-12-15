@@ -25,7 +25,7 @@
         <p>${canSeeAll ? 'Consulta general de personal registrado en la Fuerza Pública.' : 'Consulta de personal de su división asignada.'}</p>
       </div>
       <div class="page-header-actions">
-        ${canManage ? '<a class="btn btn-primary" href="admin-funcionarios.html">+ Agregar oficial</a>' : ''}
+        ${canManage ? '<a class="btn btn-primary" href="admin-funcionarios.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Registrar funcionario</span></a>' : ''}
       </div>
     </div>
 
@@ -96,7 +96,7 @@
         </div>
         <div class="modal-body" id="detBody"></div>
         <div class="modal-footer">
-          <button class="btn btn-outline" data-close-modal>Cerrar</button>
+          <button class="btn btn-outline" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cerrar</span></button>
           <a class="btn btn-primary" id="detExpedienteLink" href="#">Ver expediente</a>
         </div>
       </div>
@@ -153,7 +153,7 @@
         <td>${(f.estadoActivacion==='Activada' && f.passwordHash) ? '<span class="badge badge-success">Vinculada</span>' : '<span class="badge badge-warn">Pendiente</span>'}</td>
         <td>
           <div class="table-actions">
-            <button class="btn btn-ghost btn-sm" data-ver="${f.id}">Ver</button>
+            <button class="btn btn-ghost btn-sm" data-ver="${f.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><span>Ver</span></button>
             <a class="btn btn-outline btn-sm" href="expedientes.html?placa=${encodeURIComponent(f.placa || '')}">Expediente</a>
           </div>
         </td>

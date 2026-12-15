@@ -104,6 +104,9 @@
   function normalizePlaca(p) {
     return String(p || '').trim().toUpperCase().replace(/\s+/g, '');
   }
+  function normalizeEmail(e) {
+    return String(e || '').trim().toLowerCase();
+  }
 
   function getSession() {
     try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; }
@@ -128,7 +131,16 @@
     return 'oficial';
   }
   function isMinistro(user) { return roleOf(user) === 'ministro'; }
-  function isDireccion(user) { const r = roleOf(user); return r === 'ministro' || r === 'direccion'; }
+  function hasAdminAccess(user) {
+    if (!user) return false;
+    if (isMinistro(user)) return true;
+    if (user.accesoAdministrativo === true) return true;
+    // Compatibilidad: DG/SubDG existentes
+    if (user.rango === 'Director General' || user.rango === 'Subdirector General') return true;
+    return false;
+  }
+  function isAltoMando(user) { return hasAdminAccess(user); }
+  function isDireccion(user) { return hasAdminAccess(user); }
   function isJefeDivision(user) { return roleOf(user) === 'jefe_division'; }
 
   function canSeeAll(user) { return isDireccion(user); }
@@ -139,6 +151,7 @@
   }
   function canManageOfficers(user) { return isMinistro(user); }
   function canManageAccess(user) { return isMinistro(user); }
+  function canManagePersonnel(user) { return hasAdminAccess(user); }
   function canViewDiscipline(user) {
     return isDireccion(user) || user.rango === 'Inspector';
   }
@@ -157,19 +170,34 @@
     try { await DB.add('bitacora', entry); } catch (e) { console.warn('No se pudo registrar bitácora', e); }
   }
 
-  async function login(placa, password) {
-    const p = normalizePlaca(placa);
-    if (!p || !password) throw new Error('Ingrese su número de placa y contraseña.');
-    const user = await DB.findOne('funcionarios', 'placa', p);
-    if (!user) throw new Error('Credenciales inválidas o cuenta no autorizada.');
+  async function login(identifier, password, opts) {
+    const mode = opts && opts.mode ? opts.mode : 'placa';
+    const raw = String(identifier || '').trim();
+    if (!raw || !password) {
+      throw new Error(mode === 'admin' ? 'Ingrese su correo institucional y contraseña.' : 'Ingrese su número de placa y contraseña.');
+    }
+
+    let user = null;
+    if (mode === 'admin') {
+      const email = normalizeEmail(raw);
+      const all = await DB.getAll('funcionarios');
+      user = (all || []).find(u => normalizeEmail(u.correo) === email) || null;
+      if (!user) throw new Error('Credenciales administrativas inválidas o correo no autorizado.');
+      if (!hasAdminAccess(user)) throw new Error('Este acceso administrativo es exclusivo para altos mandos designados por el Ministro.');
+    } else {
+      const p = normalizePlaca(raw);
+      user = await DB.findOne('funcionarios', 'placa', p);
+      if (!user) throw new Error('Credenciales inválidas o cuenta no autorizada.');
+    }
+
     if (user.estadoCuenta === 'Suspendida') throw new Error('La cuenta se encuentra suspendida. Contacte al Ministro de Seguridad Pública.');
     if (user.estadoActivacion !== 'Activada') throw new Error('La cuenta no ha sido activada. Utilice su código de activación.');
     if (!user.passwordHash || !user.passwordSalt) throw new Error('La cuenta no tiene una contraseña asignada. Contacte al Ministro.');
     const ok = await verifyPassword(password, user.passwordSalt, user.passwordHash);
-    if (!ok) throw new Error('Credenciales inválidas o cuenta no autorizada.');
+    if (!ok) throw new Error(mode === 'admin' ? 'Credenciales administrativas inválidas o correo no autorizado.' : 'Credenciales inválidas o cuenta no autorizada.');
     await DB.update('funcionarios', user.id, { ultimoAcceso: nowISO() });
     setSession({ userId: user.id, placa: user.placa, nombre: user.nombre, rango: user.rango, division: user.division, at: nowISO() });
-    await logAction({ tipo: 'acceso', descripcion: `Inicio de sesión: ${user.nombre} (${user.placa})`, registroAfectado: user.placa, usuarioId: user.id, usuarioNombre: user.nombre });
+    await logAction({ tipo: 'acceso', descripcion: `Inicio de sesión (${mode === 'admin' ? 'administrativo/correo' : 'placa'}): ${user.nombre} (${user.placa})`, registroAfectado: user.placa, usuarioId: user.id, usuarioNombre: user.nombre });
     return user;
   }
 
@@ -252,8 +280,10 @@
   async function bootstrapMinister(data) {
     const nombre = String(data.nombre || '').trim();
     const placa = normalizePlaca(data.placa);
+    const correo = normalizeEmail(data.correo);
     const password = String(data.password || '');
-    if (!nombre || !placa || !password) throw new Error('Complete nombre, placa y contraseña.');
+    if (!nombre || !placa || !correo || !password) throw new Error('Complete nombre, placa, correo institucional y contraseña.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) throw new Error('Ingrese un correo institucional válido.');
     if (password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
 
     const exists = await hasAnyUser();
@@ -264,6 +294,7 @@
     const ministro = {
       nombre,
       placa,
+      correo,
       rango: 'Ministro de Seguridad Pública',
       division: 'Fuerza Pública – Dirección General',
       estadoCuenta: 'Activa',
@@ -291,8 +322,8 @@
     nowISO, fmtDateTime, fmtDate, todayStr, escapeHtml,
     normalizePlaca, generateActivationCode, generateTempPassword, generateSalt, hashPassword, verifyPassword,
     getSession, setSession, clearSession, currentUser,
-    roleOf, isMinistro, isDireccion, isJefeDivision,
-    canSeeAll, canManageDivision, canManageOfficers, canManageAccess, canViewDiscipline,
+    roleOf, isMinistro, hasAdminAccess, isAltoMando, isDireccion, isJefeDivision,
+    canSeeAll, canManageDivision, canManageOfficers, canManageAccess, canManagePersonnel, canViewDiscipline,
     logAction, login, activateAccount, logout, requireAuth, seedIfNeeded, hasAnyUser, bootstrapMinister
   };
 })();

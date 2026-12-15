@@ -78,8 +78,8 @@
               </div>
               <div style="min-width:220px;">
                 ${myActive
-                  ? `<button class="btn btn-danger btn-block" id="btnTurno">${App.icon('clock')} <span style="margin-left:6px;">Finalizar turno</span></button>`
-                  : `<button class="btn btn-primary btn-block" id="btnTurno">${App.icon('clock')} <span style="margin-left:6px;">Iniciar turno</span></button>`}
+                  ? `<button class="btn btn-danger btn-block" id="btnTurno"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg><span>Finalizar turno</span></button>`
+                  : `<button class="btn btn-primary btn-block" id="btnTurno"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg><span>Iniciar turno</span></button>`}
                 <p class="small muted" style="margin:10px 0 0; text-align:center;">${myActive ? 'Se registrará la hora de salida y duración.' : 'Se registrará la hora exacta de entrada.'}</p>
               </div>
             </div>

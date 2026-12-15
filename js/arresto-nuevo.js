@@ -64,8 +64,8 @@
             </div>
           </div>
           <div class="card-footer" style="display:flex; justify-content:flex-end; gap:10px;">
-            <a class="btn btn-ghost" href="arrestos.html">Cancelar</a>
-            <button type="submit" class="btn btn-primary" id="btnSave">Registrar arresto</button>
+            <a class="btn btn-ghost" href="arrestos.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></a>
+            <button type="submit" class="btn btn-primary" id="btnSave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Registrar arresto</span></button>
           </div>
         </form>
       </div>

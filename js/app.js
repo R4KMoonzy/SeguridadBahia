@@ -16,6 +16,7 @@
   }
 
   function navItemsFor(user) {
+    const role = Auth.roleOf(user);
     const items = [
       { section: 'Operaciones' },
       { id: 'dashboard', label: 'Panel general', href: 'dashboard.html', icon: 'home' },
@@ -24,20 +25,29 @@
       { section: 'Registro de arrestos' },
       { id: 'arrestos', label: 'Historial de arrestos', href: 'arrestos.html', icon: 'arrest' },
       { id: 'arresto-nuevo', label: 'Nuevo arresto', href: 'arresto-nuevo.html', icon: 'plusfile' },
-      { section: 'Dirección' },
-      { id: 'panel-director', label: 'Panel del director', href: 'panel-director.html', icon: 'report' },
-      { id: 'divisiones', label: 'Divisiones', href: 'divisiones.html', icon: 'shield' },
-      { id: 'funcionarios', label: 'Funcionarios', href: 'funcionarios.html', icon: 'users' },
     ];
 
-    // Admin-only (Ministro) - acceso administrativo
+    // Supervisión / dirección (altos mandos y jefes)
+    if (Auth.isDireccion(user) || Auth.isJefeDivision(user)) {
+      items.push({ section: 'Supervisión' });
+      items.push({ id: 'panel-director', label: 'Panel de dirección', href: 'panel-director.html', icon: 'report' });
+      items.push({ id: 'divisiones', label: 'Divisiones', href: 'divisiones.html', icon: 'shield' });
+      items.push({ id: 'funcionarios', label: 'Funcionarios', href: 'funcionarios.html', icon: 'users' });
+    } else {
+      // Oficial normal: solo consulta de su entorno
+      items.push({ section: 'Mi unidad' });
+      items.push({ id: 'funcionarios', label: 'Compañeros de unidad', href: 'funcionarios.html', icon: 'users' });
+      items.push({ id: 'divisiones', label: 'Mi división', href: 'divisiones.html', icon: 'shield' });
+    }
+
+    // Solo Ministro (gestión administrativa completa)
     if (Auth.isMinistro(user)) {
       items.push({ section: 'Administración (Ministro)' });
       items.push({ id: 'admin-funcionarios', label: 'Administración de funcionarios', href: 'admin-funcionarios.html', icon: 'user-plus' });
       items.push({ id: 'admin-accesos', label: 'Administración de accesos', href: 'admin-accesos.html', icon: 'key' });
       items.push({ id: 'bitacora', label: 'Bitácora de auditoría', href: 'bitacora.html', icon: 'log' });
     } else if (Auth.isDireccion(user)) {
-      items.push({ section: 'Supervisión' });
+      items.push({ section: 'Auditoría' });
       items.push({ id: 'bitacora', label: 'Bitácora de auditoría', href: 'bitacora.html', icon: 'log' });
     }
 
@@ -257,7 +267,7 @@
               <pre style="margin-top:10px;padding:12px;background:#f7f9fb;border:1px solid #e8edf3;border-radius:8px;overflow:auto;font-size:12px;color:#44576a;white-space:pre-wrap;">${(Auth && Auth.escapeHtml ? Auth.escapeHtml(detail) : String(detail).replace(/</g,'&lt;'))}</pre>
             </details>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
-              <a href="dashboard.html" style="display:inline-flex;align-items:center;padding:10px 18px;background:#0f2137;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">Ir al panel</a>
+              <a href="dashboard.html" style="display:inline-flex;align-items:center;padding:10px 18px;background:#0f2137;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Ir al panel</span></a>
               <a href="../index.html" style="display:inline-flex;align-items:center;padding:10px 18px;background:#fff;color:#0f2137;border:1px solid #ccd8e5;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">Ir al acceso</a>
               <button onclick="location.reload()" style="display:inline-flex;align-items:center;padding:10px 18px;background:#fff;color:#5f6f82;border:1px solid #ccd8e5;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;">Reintentar</button>
             </div>

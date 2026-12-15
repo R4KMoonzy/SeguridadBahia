@@ -20,7 +20,7 @@
         <p>Historial de modificaciones y acciones administrativas del sistema.</p>
       </div>
       <div class="page-header-actions">
-        <button class="btn btn-outline" id="btnExport">Exportar CSV</button>
+        <button class="btn btn-outline" id="btnExport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>Exportar CSV</span></button>
       </div>
     </div>
 

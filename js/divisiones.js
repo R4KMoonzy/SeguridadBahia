@@ -6,12 +6,14 @@
 
   const [funcionarios, turnos, arrestos] = await Promise.all([DB.getAll('funcionarios'), DB.getAll('turnos'), DB.getAll('arrestos')]);
 
-  const defs = [
+  const defsAll = [
     { nombre:'Fuerza Pública – Dirección General', sigla:'DG', desc:'Dirección y supervisión general de la Fuerza Pública. Coordinación institucional y control estratégico.', alcance:'Comando / alcance general' },
     { nombre:'GAO – Grupo de Apoyo Operacional', sigla:'GAO', desc:'Unidad táctica de apoyo operacional para intervenciones de alto riesgo y soporte especializado.', alcance:'Unidad operativa' },
     { nombre:'SVA – Servicio de Vigilancia Aérea', sigla:'SVA', desc:'Unidad de vigilancia aérea, patrullaje y apoyo operativo desde el aire.', alcance:'Unidad operativa' },
     { nombre:'UMT – Unidad Médica Táctica', sigla:'UMT', desc:'Unidad de apoyo médico táctico para atención prehospitalaria y soporte sanitario en operaciones.', alcance:'Unidad operativa' },
   ];
+  const canSeeAll = Auth.canSeeAll(user) || Auth.isJefeDivision(user);
+  const defs = canSeeAll ? defsAll : defsAll.filter(d => d.nombre === user.division);
 
   const cards = defs.map(d => {
     const staff = funcionarios.filter(f=>f.division===d.nombre);
@@ -25,8 +27,8 @@
   const content = `
     <div class="page-header">
       <div>
-        <h2>Divisiones</h2>
-        <p>Unidades operativas de la Fuerza Pública y su estado de servicio.</p>
+        <h2>${canSeeAll ? 'Divisiones' : 'Mi división'}</h2>
+        <p>${canSeeAll ? 'Unidades operativas de la Fuerza Pública y su estado de servicio.' : 'Información operativa de su división asignada.'}</p>
       </div>
     </div>
 

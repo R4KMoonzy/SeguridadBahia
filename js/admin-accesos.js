@@ -14,7 +14,7 @@
     <div class="page-header">
       <div>
         <h2>Administración de accesos</h2>
-        <p>Control exclusivo del Ministro: contraseñas, suspensión/reactivación y estado de cuentas.</p>
+        <p>Control exclusivo del Ministro: contraseñas, suspensión/reactivación y designación de altos mandos para acceso administrativo.</p>
       </div>
     </div>
 
@@ -65,6 +65,7 @@
               <th>Placa</th>
               <th>Cuenta</th>
               <th>Activación</th>
+              <th>Acceso admin</th>
               <th>Contraseña</th>
               <th>Último cambio</th>
               <th>Acciones</th>
@@ -95,7 +96,7 @@
             <p class="credential-label">Código de activación (un solo uso)</p>
             <div class="credential-box">
               <span id="codeOut">—</span>
-              <button type="button" class="btn btn-outline btn-sm" id="btnCopyCode">Copiar</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopyCode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
             </div>
             <p class="small muted" style="margin:10px 0 0;">Entregue este código personalmente al funcionario. Al usarlo, quedará invalidado.</p>
           </div>
@@ -104,9 +105,9 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-ghost" data-close-modal id="btnCodeCancel">Cancelar</button>
-          <button class="btn btn-gold" id="btnCodeGen">Generar código</button>
-          <button class="btn btn-primary hidden" data-close-modal id="btnCodeDone">Listo</button>
+          <button class="btn btn-ghost" data-close-modal id="btnCodeCancel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
+          <button class="btn btn-gold" id="btnCodeGen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.743 5.743L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.586a1 1 0 0 1 .293-.707l5.964-5.964A6 6 0 1 1 21 9Z"/></svg><span>Generar código</span></button>
+          <button class="btn btn-primary hidden" data-close-modal id="btnCodeDone"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5L20 7"/></svg><span>Listo</span></button>
         </div>
       </div>
     </div>
@@ -144,14 +145,14 @@
             <p class="credential-label">Contraseña temporal</p>
             <div class="credential-box">
               <span id="tempPassOut">—</span>
-              <button type="button" class="btn btn-outline btn-sm" id="btnCopyTemp">Copiar</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopyTemp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-ghost" data-close-modal id="btnResetCancel">Cancelar</button>
-          <button class="btn btn-primary" id="btnResetConfirm">Generar y asignar</button>
-          <button class="btn btn-primary hidden" id="btnResetDone" data-close-modal>Listo</button>
+          <button class="btn btn-ghost" data-close-modal id="btnResetCancel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
+          <button class="btn btn-primary" id="btnResetConfirm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 12 2 2 4-5"/><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg><span>Generar y asignar</span></button>
+          <button class="btn btn-primary hidden" id="btnResetDone" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5L20 7"/></svg><span>Listo</span></button>
         </div>
       </div>
     </div>
@@ -178,30 +179,36 @@
     emptyState.classList.add('hidden');
     tbody.innerHTML = rows.map(f => {
       const hasPass = !!f.passwordHash;
+      const last = f.passwordChangedAt ? Auth.fmtDateTime(f.passwordChangedAt) : '—';
+      const isSelf = f.id === user.id;
+      const adminBadge = f.accesoAdministrativo ? '<span class="badge badge-gold">Alto mando</span>' : '<span class="badge badge-neutral">No</span>';
       return `
       <tr>
         <td><span class="cell-main">${Auth.escapeHtml(f.nombre || '—')}</span><span class="cell-sub">${Auth.escapeHtml(f.rango || '')}</span></td>
         <td><strong style="color:var(--navy)">${Auth.escapeHtml(f.placa || '—')}</strong></td>
         <td>${App.badgeEstadoCuenta(f.estadoCuenta)}</td>
         <td>${App.badgeActivacion(f.estadoActivacion)}</td>
+        <td>${adminBadge}${f.correo ? `<span class="cell-sub">${Auth.escapeHtml(f.correo)}</span>` : ''}</td>
         <td>${hasPass ? '<span class="badge badge-success">Asignada</span>' : '<span class="badge badge-warn">Sin asignar</span>'}</td>
-        <td style="font-size:13px; color:var(--muted);">${Auth.escapeHtml(Auth.fmtDateTime(f.passwordChangedAt))}${f.passwordChangedBy ? `<span class="cell-sub">Por: ${Auth.escapeHtml(f.passwordChangedBy)}</span>` : ''}</td>
+        <td style="font-size:13px; color:var(--muted);">${Auth.escapeHtml(last)}${f.passwordChangedBy ? `<span class="cell-sub">Por: ${Auth.escapeHtml(f.passwordChangedBy)}</span>` : ''}</td>
         <td>
           <div class="table-actions">
             <button class="btn btn-outline btn-sm" data-reset="${f.id}">${hasPass ? 'Restablecer' : 'Asignar'}</button>
             <button class="btn btn-ghost btn-sm" data-code="${f.id}">Código</button>
+            ${!isSelf ? `<button class="btn btn-ghost btn-sm" data-admin="${f.id}">${f.accesoAdministrativo ? 'Quitar admin' : 'Hacer alto mando'}</button>` : ''}
             ${f.estadoCuenta === 'Activa'
-              ? `<button class="btn btn-danger btn-sm" data-suspender="${f.id}">Suspender</button>`
-              : `<button class="btn btn-outline btn-sm" data-reactivar="${f.id}">Reactivar</button>`}
+              ? (!isSelf ? `<button class="btn btn-danger btn-sm" data-suspender="${f.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span>Suspender</span></button>` : '<span class="small muted">Cuenta propia</span>')
+              : `<button class="btn btn-outline btn-sm" data-reactivar="${f.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg><span>Reactivar</span></button>`}
           </div>
         </td>
       </tr>`;
     }).join('');
 
     tbody.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => openReset(b.dataset.reset)));
+    tbody.querySelectorAll('[data-code]').forEach(b => b.addEventListener('click', () => openCodeModal(b.dataset.code)));
+    tbody.querySelectorAll('[data-admin]').forEach(b => b.addEventListener('click', () => toggleAdmin(b.dataset.admin)));
     tbody.querySelectorAll('[data-suspender]').forEach(b => b.addEventListener('click', () => toggleCuenta(b.dataset.suspender, 'Suspendida')));
     tbody.querySelectorAll('[data-reactivar]').forEach(b => b.addEventListener('click', () => toggleCuenta(b.dataset.reactivar, 'Activa')));
-    tbody.querySelectorAll('[data-code]').forEach(b => b.addEventListener('click', () => openCodeModal(b.dataset.code)));
   }
 
   let codeTargetId = null;
@@ -341,6 +348,25 @@
     funcionarios = await DB.getAll('funcionarios');
     render();
     App.showNotice($('#pageAlert'), 'success', `Cuenta ${nuevoEstado.toLowerCase()} correctamente para ${f.placa}.`);
+  }
+
+  async function toggleAdmin(id) {
+    const f = funcionarios.find(x => x.id === id);
+    if (!f) return;
+    const makeAdmin = !f.accesoAdministrativo;
+    if (makeAdmin && !f.correo) {
+      App.showNotice('#pageAlert', 'error', `No se puede designar alto mando a ${f.nombre} (${f.placa}) porque no tiene correo institucional. Agregue el correo en Administración de funcionarios.`);
+      return;
+    }
+    const msg = makeAdmin
+      ? `¿Designar a ${f.nombre} (${f.placa}) como ALTO MANDO con acceso administrativo por correo?`
+      : `¿Retirar el acceso administrativo (alto mando) a ${f.nombre} (${f.placa})?`;
+    if (!confirm(msg)) return;
+    await DB.update('funcionarios', id, { accesoAdministrativo: makeAdmin });
+    await Auth.logAction({ tipo:'acceso_admin', descripcion:`${makeAdmin ? 'Designación' : 'Retiro'} de acceso administrativo (alto mando): ${f.nombre} (${f.placa}).`, registroAfectado:f.placa, usuarioId:user.id, usuarioNombre:user.nombre });
+    funcionarios = await DB.getAll('funcionarios');
+    render();
+    App.showNotice('#pageAlert', 'success', makeAdmin ? 'Alto mando designado correctamente. Ya puede ingresar por Acceso administrativo (correo + contraseña).' : 'Acceso administrativo retirado correctamente.');
   }
 
   $('#q').addEventListener('input', render);

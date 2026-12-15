@@ -58,16 +58,35 @@
     <main class="auth-main">
       <div class="auth-card">
         <div class="auth-card-header">
-          <img src="assets/emblem.svg" alt="Escudo MSP" class="seal-mobile">
           <p class="overline" style="font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:#a8862f; font-weight:700; margin:0 0 8px;">Acceso seguro</p>
           <h2>Ingreso al sistema</h2>
-          <p>Identifíquese con su número de placa y contraseña asignada.</p>
+          <p id="loginSubtitle">Identifíquese con su placa y contraseña. Si es alto mando, use <strong>Acceso administrativo</strong>.</p>
         </div>
 
-        <div class="auth-tabs" role="tablist">
-          <button class="auth-tab active" data-tab="login" role="tab">Iniciar sesión</button>
-          <button class="auth-tab" data-tab="activar" role="tab">Activar cuenta</button>
-          <button class="auth-tab" data-tab="recuperar" role="tab">Recuperar acceso</button>
+        <div class="auth-mode-switch" role="tablist" aria-label="Tipo de acceso">
+          <button class="mode-btn active" data-mode="personal" role="tab" aria-selected="true">
+            <span class="mode-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <span class="mode-btn-text"><strong>Personal</strong><small>Placa y contraseña</small></span>
+          </button>
+          <button class="mode-btn" data-mode="admin" role="tab" aria-selected="false" id="btnAdminMode">
+            <span class="mode-btn-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/><path d="m9 12 2 2 4-5"/></svg></span>
+            <span class="mode-btn-text"><strong>Acceso administrativo</strong><small>Solo altos mandos</small></span>
+          </button>
+        </div>
+
+        <div class="auth-tabs minimal-tabs" role="tablist">
+          <button class="auth-tab active" data-tab="login" role="tab">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+            <span>Iniciar sesión</span>
+          </button>
+          <button class="auth-tab" data-tab="activar" role="tab">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.743 5.743L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.586a1 1 0 0 1 .293-.707l5.964-5.964A6 6 0 1 1 21 9Z"/></svg>
+            <span>Activar cuenta</span>
+          </button>
+          <button class="auth-tab" data-tab="recuperar" role="tab">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Ayuda</span>
+          </button>
         </div>
 
         <div id="auth-alert" class="alert"></div>
@@ -75,15 +94,36 @@
         <!-- INICIO DE SESIÓN -->
         <section id="panel-login" class="auth-panel active">
           <form id="loginForm" autocomplete="off" novalidate>
-            <div class="form-group">
-              <label for="loginPlaca">Número de placa</label>
-              <div class="input-wrap">
-                <span class="input-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h4"/></svg>
-                </span>
-                <input type="text" id="loginPlaca" name="placa" placeholder="Ingrese su placa" required autocomplete="username" spellcheck="false">
+            <div id="loginPersonalFields">
+              <div class="form-group">
+                <label for="loginPlaca">Número de placa</label>
+                <div class="input-wrap">
+                  <span class="input-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h4"/></svg>
+                  </span>
+                  <input type="text" id="loginPlaca" name="placa" placeholder="Ejemplo: FP-001" required autocomplete="username" spellcheck="false">
+                </div>
+                <p class="hint">Ingrese la placa asignada por la institución.</p>
               </div>
             </div>
+
+            <div id="loginAdminFields" class="hidden">
+              <div class="admin-mode-note">
+                <span class="admin-mode-note-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/></svg></span>
+                <span><strong>Acceso administrativo.</strong> Solo para Ministro, Dirección General y altos mandos autorizados. Use su correo institucional.</span>
+              </div>
+              <div class="form-group">
+                <label for="loginEmail">Correo institucional (altos mandos)</label>
+                <div class="input-wrap">
+                  <span class="input-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z" fill="none" stroke="none"/><path d="M4 6h16v12H4z"/><path d="m22 6-10 7L2 6"/></svg>
+                  </span>
+                  <input type="email" id="loginEmail" name="email" placeholder="Ejemplo: nombre@ministerio.go.cr" autocomplete="email" spellcheck="false">
+                </div>
+                <p class="hint">Correo registrado para el alto mando.</p>
+              </div>
+            </div>
+
             <div class="form-group">
               <label for="loginPassword">Contraseña</label>
               <div class="input-wrap">
@@ -95,9 +135,11 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
                 </button>
               </div>
+              <p class="hint">Mínimo 8 caracteres. No comparta su contraseña.</p>
             </div>
             <button type="submit" class="btn btn-primary btn-block" id="btnLogin">
-              <span>Ingresar al sistema</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+              <span id="btnLoginText">Ingresar al sistema</span>
             </button>
           </form>
 
@@ -112,19 +154,27 @@
                 <form id="setupForm" autocomplete="off" novalidate>
                   <div class="form-group">
                     <label for="setupNombre">Nombre completo</label>
-                    <input type="text" id="setupNombre" placeholder="Nombre del Ministro" required>
+                    <input type="text" id="setupNombre" placeholder="Ejemplo: Nombre Apellido" required>
                   </div>
                   <div class="form-row">
                     <div class="form-group">
                       <label for="setupPlaca">Placa / identificador</label>
-                      <input type="text" id="setupPlaca" placeholder="Placa institucional" required spellcheck="false">
+                      <input type="text" id="setupPlaca" placeholder="Ejemplo de formato: MSP-0000" required spellcheck="false">
                     </div>
                     <div class="form-group">
-                      <label for="setupPassword">Contraseña</label>
-                      <input type="password" id="setupPassword" placeholder="Mínimo 8 caracteres" required minlength="8">
+                      <label for="setupCorreo">Correo institucional (altos mandos)</label>
+                      <input type="email" id="setupCorreo" placeholder="Ejemplo: ministro@msp.go.cr" required spellcheck="false">
                     </div>
                   </div>
-                  <button type="submit" class="btn btn-gold btn-block" id="btnSetup">Crear cuenta inicial del Ministro</button>
+                  <div class="form-group">
+                    <label for="setupPassword">Contraseña</label>
+                    <input type="password" id="setupPassword" placeholder="Mínimo 8 caracteres" required minlength="8">
+                    <p class="hint">Use una contraseña segura. Se guardará cifrada (hash).</p>
+                  </div>
+                  <button type="submit" class="btn btn-gold btn-block" id="btnSetup">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/></svg>
+                    <span>Crear cuenta inicial del Ministro</span>
+                  </button>
                 </form>
               </div>
             </div>
@@ -134,7 +184,7 @@
             <span class="note-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
             </span>
-            <span>Acceso exclusivo para personal autorizado. No se permiten registros públicos ni inicio de sesión con correo o proveedores externos.</span>
+            <span>Acceso exclusivo para personal autorizado. Sin registros públicos. El botón <strong>Acceso administrativo</strong> es solo para altos mandos con correo institucional autorizado.</span>
           </div>
         </section>
 
@@ -196,33 +246,25 @@
           </div>
         </section>
 
-        <!-- RECUPERAR / ADMIN -->
+        <!-- AYUDA / RECUPERACIÓN -->
         <section id="panel-recuperar" class="auth-panel">
-          <div class="alert alert-info show" style="margin-bottom:18px;">
-            <span class="note-icon" style="flex-shrink:0; margin-top:2px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-            </span>
-            <span><strong>Restablecimiento controlado.</strong> Por seguridad, las contraseñas no se recuperan por correo. El restablecimiento lo realiza exclusivamente el <strong>Ministro de Seguridad Pública</strong> desde el panel de Administración de Accesos.</span>
+          <div class="info-box blue" style="margin-bottom:14px; font-size:13px;">
+            <span class="note-icon" style="flex-shrink:0; margin-top:2px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <span><strong>Restablecimiento controlado.</strong> Las contraseñas no se recuperan por correo público. Solo el Ministro puede restablecer credenciales desde Administración de Accesos.</span>
           </div>
 
-          <div style="padding:18px; border:1px solid var(--line); border-radius:10px; background:#fafbfd; margin-bottom:18px;">
-            <h3 style="margin:0 0 8px; font-size:15px; color:var(--navy);">¿Olvidó su contraseña?</h3>
-            <p style="margin:0; font-size:13px; color:var(--muted); line-height:1.7;">Comuníquese con el Ministro de Seguridad Pública para solicitar un restablecimiento. El Ministro generará una contraseña temporal y se la entregará personalmente. Al ingresar, verifique su acceso con la nueva credencial asignada.</p>
+          <div style="padding:16px; border:1px solid var(--line); border-radius:12px; background:#fafbfd; margin-bottom:12px;">
+            <h3 style="margin:0 0 6px; font-size:15px; color:var(--navy); display:flex; align-items:center; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>¿Olvidó su contraseña?</h3>
+            <p style="margin:0; font-size:13px; color:var(--muted); line-height:1.7;">Contacte al Ministro de Seguridad Pública. Se le asignará una contraseña temporal de forma personal.</p>
           </div>
 
-          <div style="padding:18px; border:1px solid #e6dcc0; border-radius:10px; background:#fcfaf5;">
-            <div style="display:flex; align-items:flex-start; gap:12px;">
-              <span style="color:#a8862f; margin-top:2px; flex-shrink:0;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/></svg>
-              </span>
-              <div>
-                <h3 style="margin:0 0 6px; font-size:15px; color:var(--navy);">Acceso administrativo</h3>
-                <p style="margin:0 0 14px; font-size:13px; color:var(--muted); line-height:1.7;">Entrada dedicada para el Ministro y niveles de administración autorizados. Use sus credenciales institucionales (placa y contraseña).</p>
-                <button type="button" class="btn btn-outline btn-sm" id="goAdminLogin">
-                  Ir a inicio de sesión administrativo
-                </button>
-              </div>
-            </div>
+          <div style="padding:16px; border:1px solid #e6dcc0; border-radius:12px; background:#fcfaf5;">
+            <h3 style="margin:0 0 6px; font-size:15px; color:var(--navy); display:flex; align-items:center; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3Z"/></svg>Acceso administrativo</h3>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--muted); line-height:1.7;">Solo para altos mandos. Ingrese con su <strong>correo institucional</strong> autorizado y su contraseña.</p>
+            <button type="button" class="btn btn-outline btn-sm" id="goAdminLogin">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+              <span>Ir a acceso administrativo</span>
+            </button>
           </div>
         </section>
 

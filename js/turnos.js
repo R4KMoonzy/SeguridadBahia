@@ -147,7 +147,7 @@
           <td>${Auth.escapeHtml(Auth.fmtDateTime(t.inicio))}</td>
           <td style="font-weight:700; color:var(--navy);">${Auth.escapeHtml(dur)}</td>
           <td><span class="badge badge-success">En servicio</span></td>
-          <td>${canEnd ? `<button class="btn btn-danger btn-sm" data-end="${t.id}">Finalizar turno</button>` : '<span class="muted small">—</span>'}</td>
+          <td>${canEnd ? `<button class="btn btn-danger btn-sm" data-end="${t.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg><span>Finalizar turno</span></button>` : '<span class="muted small">—</span>'}</td>
         </tr>`;
       }).join('');
       tbodyA.querySelectorAll('[data-end]').forEach(btn=>btn.addEventListener('click', ()=>endTurno(btn.dataset.end)));

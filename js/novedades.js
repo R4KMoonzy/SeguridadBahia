@@ -24,7 +24,7 @@
         <p>Registro de novedades y reportes operativos por división.</p>
       </div>
       <div class="page-header-actions">
-        ${canCreate ? '<button class="btn btn-primary" id="btnNueva">+ Registrar novedad</button>' : ''}
+        ${canCreate ? '<button class="btn btn-primary" id="btnNueva"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Registrar novedad</span></button>' : ''}
       </div>
     </div>
     <div id="pageAlert" class="alert" style="margin-bottom:18px;"></div>
@@ -105,7 +105,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+            <button type="button" class="btn btn-ghost" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
             <button type="submit" class="btn btn-primary">Guardar novedad</button>
           </div>
         </form>
@@ -126,7 +126,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" data-close-modal>Cerrar</button>
+          <button class="btn btn-outline" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cerrar</span></button>
         </div>
       </div>
     </div>
@@ -158,7 +158,7 @@
         <td><span class="cell-main">${Auth.escapeHtml(n.titulo || '—')}</span><span class="cell-sub">${Auth.escapeHtml((n.detalle || '').slice(0, 70))}${(n.detalle||'').length>70?'…':''}</span></td>
         <td>${App.badgeDivision(n.division)}</td>
         <td>${Auth.escapeHtml(n.reportadoPor || '—')}</td>
-        <td><button class="btn btn-ghost btn-sm" data-ver="${n.id}">Ver</button></td>
+        <td><button class="btn btn-ghost btn-sm" data-ver="${n.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><span>Ver</span></button></td>
       </tr>`).join('');
     tbody.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
       const n = novedades.find(x => x.id === b.dataset.ver);

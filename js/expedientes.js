@@ -132,7 +132,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+            <button type="button" class="btn btn-ghost" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
             <button type="submit" class="btn btn-primary">Guardar movimiento</button>
           </div>
         </form>
@@ -179,7 +179,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+            <button type="button" class="btn btn-ghost" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
             <button type="submit" class="btn btn-primary">Registrar sanción</button>
           </div>
         </form>
@@ -220,7 +220,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
+            <button type="button" class="btn btn-ghost" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
             <button type="submit" class="btn btn-primary">Guardar capacitación</button>
           </div>
         </form>
@@ -287,9 +287,9 @@
     const allowedDiscipline = Auth.isMinistro(user) || Auth.canViewDiscipline(user) || Auth.canManageDivision(user, f.division);
 
     dActions.innerHTML = allowedManage ? `
-      <button class="btn btn-outline btn-sm" id="btnAddMov">+ Movimiento</button>
-      <button class="btn btn-outline btn-sm" id="btnAddCap">+ Capacitación</button>
-      ${allowedDiscipline ? '<button class="btn btn-outline btn-sm" id="btnAddSanc">+ Sanción</button>' : ''}
+      <button class="btn btn-outline btn-sm" id="btnAddMov"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Movimiento</span></button>
+      <button class="btn btn-outline btn-sm" id="btnAddCap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Capacitación</span></button>
+      ${allowedDiscipline ? '<button class="btn btn-outline btn-sm" id="btnAddSanc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Sanción</span></button>' : ''}
     ` : `<span class="badge badge-neutral">Solo lectura</span>`;
 
     const movs = movimientos.filter(m => m.funcionarioId === f.id || Auth.normalizePlaca(m.placa) === Auth.normalizePlaca(f.placa))

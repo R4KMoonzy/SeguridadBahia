@@ -18,7 +18,7 @@
         <p>Registro centralizado de detenciones. Use el acceso rápido para reincidentes.</p>
       </div>
       <div class="page-header-actions">
-        <a class="btn btn-primary" href="arresto-nuevo.html">+ Nuevo arresto</a>
+        <a class="btn btn-primary" href="arresto-nuevo.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Nuevo arresto</span></a>
       </div>
     </div>
 
@@ -83,8 +83,8 @@
         </div>
         <div class="modal-body" id="dBody"></div>
         <div class="modal-footer">
-          <button class="btn btn-outline" data-close-modal>Cerrar</button>
-          <a class="btn btn-primary" id="dNuevoLink" href="arresto-nuevo.html">Nuevo arresto de esta persona</a>
+          <button class="btn btn-outline" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cerrar</span></button>
+          <a class="btn btn-primary" id="dNuevoLink" href="arresto-nuevo.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Nuevo arresto de esta persona</span></a>
         </div>
       </div>
     </div>`;
@@ -154,7 +154,7 @@
         <td><span class="cell-main">${Auth.escapeHtml(a.persona||'—')}</span></td>
         <td style="min-width:220px;">${Auth.escapeHtml((a.motivo||'').slice(0,90))}${(a.motivo||'').length>90?'…':''}</td>
         <td><span class="cell-main">${Auth.escapeHtml(a.oficialNombre||'—')}</span><span class="cell-sub">${Auth.escapeHtml(a.oficialPlaca||'')} · ${Auth.escapeHtml(a.oficialRango||'')}</span></td>
-        <td><button class="btn btn-ghost btn-sm" data-ver="${a.id}">Ver</button></td>
+        <td><button class="btn btn-ghost btn-sm" data-ver="${a.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><span>Ver</span></button></td>
       </tr>`).join('');
 
     tbody.querySelectorAll('[data-ver]').forEach(btn=>btn.addEventListener('click', ()=>{

@@ -16,10 +16,10 @@
     <div class="page-header">
       <div>
         <h2>Administración de funcionarios</h2>
-        <p>Registro y control institucional de personal. Solo el Ministro puede gestionar esta sección.</p>
+        <p>Registro institucional de personal. Desde aquí el Ministro crea cuentas, asigna rangos/divisiones y designa altos mandos (acceso administrativo).</p>
       </div>
       <div class="page-header-actions">
-        <button class="btn btn-primary" id="btnNuevo">+ Registrar funcionario</button>
+        <button class="btn btn-primary" id="btnNuevo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>Registrar funcionario</span></button>
       </div>
     </div>
 
@@ -73,6 +73,7 @@
               <th>Rango</th>
               <th>División</th>
               <th>Cuenta</th>
+              <th>Acceso admin</th>
               <th>Activación</th>
               <th>Acciones</th>
             </tr>
@@ -129,6 +130,21 @@
             </div>
             <div class="form-row">
               <div class="form-group">
+                <label for="correo">Correo institucional (altos mandos)</label>
+                <input type="email" id="correo" placeholder="Ejemplo: nombre@msp.go.cr" spellcheck="false">
+                <p class="hint">Necesario si este funcionario usará <strong>Acceso administrativo</strong>.</p>
+              </div>
+              <div class="form-group">
+                <label for="accesoAdmin">Acceso administrativo</label>
+                <select id="accesoAdmin">
+                  <option value="no">No (personal normal)</option>
+                  <option value="si">Sí, designar como alto mando</option>
+                </select>
+                <p class="hint">Solo el Ministro designa altos mandos. Permite entrar por correo en Acceso administrativo.</p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
                 <label for="estadoCuenta">Estado de la cuenta</label>
                 <select id="estadoCuenta">
                   <option value="Activa">Activa</option>
@@ -149,14 +165,14 @@
               <div style="margin-bottom:8px;"><strong>Código de activación generado (entregar personalmente):</strong></div>
               <div class="credential-box">
                 <span id="generatedCode">—</span>
-                <button type="button" class="btn btn-outline btn-sm" id="btnCopyCode">Copiar</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnCopyCode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
               </div>
               <p style="margin:10px 0 0; font-size:12px;">Este código es de un solo uso. El funcionario deberá usarlo junto con su placa para activar la cuenta.</p>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button>
-            <button type="submit" class="btn btn-primary" id="btnSave">Guardar funcionario</button>
+            <button type="button" class="btn btn-ghost" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelar</span></button>
+            <button type="submit" class="btn btn-primary" id="btnSave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Guardar funcionario</span></button>
           </div>
         </form>
       </div>
@@ -174,9 +190,9 @@
         </div>
         <div class="modal-body" id="viewBody"></div>
         <div class="modal-footer">
-          <button class="btn btn-ghost" data-close-modal>Cerrar</button>
-          <button class="btn btn-gold" id="btnNewCode">Generar nuevo código</button>
-          <button class="btn btn-primary" id="btnEditFromView">Editar</button>
+          <button class="btn btn-ghost" data-close-modal><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cerrar</span></button>
+          <button class="btn btn-gold" id="btnNewCode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.743 5.743L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.586a1 1 0 0 1 .293-.707l5.964-5.964A6 6 0 1 1 21 9Z"/></svg><span>Generar nuevo código</span></button>
+          <button class="btn btn-primary" id="btnEditFromView"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
         </div>
       </div>
     </div>
@@ -211,16 +227,20 @@
     emptyState.classList.add('hidden');
     tbody.innerHTML = rows.map(f => `
       <tr>
-        <td><span class="cell-main">${Auth.escapeHtml(f.nombre || '—')}</span><span class="cell-sub">${Auth.escapeHtml(f.rango || '')}</span></td>
+        <td>
+          <span class="cell-main">${Auth.escapeHtml(f.nombre || '—')}</span>
+          <span class="cell-sub">${Auth.escapeHtml(f.correo || 'Sin correo institucional')}</span>
+        </td>
         <td><strong style="color:var(--navy)">${Auth.escapeHtml(f.placa || '—')}</strong></td>
         <td>${Auth.escapeHtml(f.rango || '—')}</td>
         <td>${App.badgeDivision(f.division)}</td>
         <td>${App.badgeEstadoCuenta(f.estadoCuenta)}</td>
+        <td>${f.accesoAdministrativo ? '<span class="badge badge-gold">Alto mando</span>' : '<span class="badge badge-neutral">Personal</span>'}</td>
         <td>${App.badgeActivacion(f.estadoActivacion)}</td>
         <td>
           <div class="table-actions">
-            <button class="btn btn-ghost btn-sm" data-view="${f.id}">Ver</button>
-            <button class="btn btn-outline btn-sm" data-edit="${f.id}">Editar</button>
+            <button class="btn btn-ghost btn-sm" data-view="${f.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><span>Ver</span></button>
+            <button class="btn btn-outline btn-sm" data-edit="${f.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
           </div>
         </td>
       </tr>`).join('');
@@ -237,6 +257,8 @@
     $('#placa').disabled = false;
     $('#estadoCuenta').value = 'Activa';
     $('#estadoActivacion').value = 'Pendiente';
+    if ($('#correo')) $('#correo').value = '';
+    if ($('#accesoAdmin')) $('#accesoAdmin').value = 'no';
     $('#formAlert').className = 'alert';
     $('#formAlert').innerHTML = '';
     $('#activationBox').style.display = 'none';
@@ -254,6 +276,8 @@
     $('#placa').disabled = false; // ministro puede corregir, pero se valida duplicado
     $('#rango').value = f.rango || '';
     $('#division').value = f.division || '';
+    if ($('#correo')) $('#correo').value = f.correo || '';
+    if ($('#accesoAdmin')) $('#accesoAdmin').value = f.accesoAdministrativo ? 'si' : 'no';
     $('#estadoCuenta').value = f.estadoCuenta || 'Activa';
     $('#estadoActivacion').value = f.estadoActivacion || 'Pendiente';
     $('#formAlert').className = 'alert';
@@ -280,6 +304,8 @@
         <div class="detail-item"><span class="detail-label">Placa</span><div class="detail-value">${Auth.escapeHtml(f.placa || '—')}</div></div>
         <div class="detail-item"><span class="detail-label">Rango</span><div class="detail-value">${Auth.escapeHtml(f.rango || '—')}</div></div>
         <div class="detail-item"><span class="detail-label">División</span><div class="detail-value">${Auth.escapeHtml(f.division || '—')}</div></div>
+        <div class="detail-item"><span class="detail-label">Correo institucional</span><div class="detail-value">${Auth.escapeHtml(f.correo || '—')}</div></div>
+        <div class="detail-item"><span class="detail-label">Acceso administrativo</span><div class="detail-value">${f.accesoAdministrativo ? '<span class="badge badge-gold">Designado (alto mando)</span>' : '<span class="badge badge-neutral">No</span>'}</div></div>
         <div class="detail-item"><span class="detail-label">Estado de cuenta</span><div class="detail-value">${App.badgeEstadoCuenta(f.estadoCuenta)}</div></div>
         <div class="detail-item"><span class="detail-label">Estado de activación</span><div class="detail-value">${App.badgeActivacion(f.estadoActivacion)}</div></div>
         <div class="detail-item"><span class="detail-label">Contraseña asignada</span><div class="detail-value">${f.passwordHash ? 'Sí (hash almacenado)' : 'No asignada'}</div></div>
@@ -322,11 +348,21 @@
     const placa = Auth.normalizePlaca($('#placa').value);
     const rango = $('#rango').value;
     const division = $('#division').value;
+    const correo = ($('#correo') ? $('#correo').value.trim().toLowerCase() : '');
+    const accesoAdministrativo = ($('#accesoAdmin') ? $('#accesoAdmin').value === 'si' : false);
     const estadoCuenta = $('#estadoCuenta').value;
     const estadoActivacion = $('#estadoActivacion').value;
 
     if (!nombre || !placa || !rango || !division) {
       App.showNotice($('#formAlert'), 'error', 'Complete todos los campos obligatorios.');
+      return;
+    }
+    if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      App.showNotice($('#formAlert'), 'error', 'El correo institucional no es válido.');
+      return;
+    }
+    if (accesoAdministrativo && !correo) {
+      App.showNotice($('#formAlert'), 'error', 'Para designar acceso administrativo (alto mando) debe ingresar el correo institucional.');
       return;
     }
 
@@ -336,29 +372,38 @@
       App.showNotice($('#formAlert'), 'error', `Ya existe un funcionario registrado con la placa ${placa}. No se permiten placas duplicadas.`);
       return;
     }
+    // duplicate correo check (for admin access)
+    if (correo) {
+      const dupCorreo = funcionarios.find(f => (f.correo||'').toLowerCase() === correo && f.id !== id);
+      if (dupCorreo) {
+        App.showNotice($('#formAlert'), 'error', `Ese correo institucional ya está asignado a otra cuenta (${dupCorreo.placa}).`);
+        return;
+      }
+    }
 
     const btn = $('#btnSave');
     App.setLoading(btn, true, 'Guardando...');
     try {
       if (id) {
         const before = funcionarios.find(x => x.id === id);
-        await DB.update('funcionarios', id, { nombre, placa, rango, division, estadoCuenta, estadoActivacion });
-        // if placa changed, keep consistency note in log
+        await DB.update('funcionarios', id, { nombre, placa, rango, division, correo, accesoAdministrativo, estadoCuenta, estadoActivacion });
         await Auth.logAction({
           tipo: 'modificacion',
-          descripcion: `Funcionario actualizado: ${nombre} (${placa}). Rango: ${rango}. División: ${App.fmtDivisionShort(division)}. Estado: ${estadoCuenta}/${estadoActivacion}.`,
+          descripcion: `Funcionario actualizado: ${nombre} (${placa}). Rango: ${rango}. División: ${App.fmtDivisionShort(division)}. Estado: ${estadoCuenta}/${estadoActivacion}. Acceso admin: ${accesoAdministrativo ? 'Sí' : 'No'}.`,
           registroAfectado: placa,
           usuarioId: user.id, usuarioNombre: user.nombre
         });
-        // also log placa change specifically
         if (before && before.placa !== placa) {
           await Auth.logAction({ tipo: 'modificacion', descripcion: `Cambio de placa: ${before.placa} → ${placa} (${nombre}).`, registroAfectado: placa, usuarioId: user.id, usuarioNombre: user.nombre });
+        }
+        if (before && !!before.accesoAdministrativo !== !!accesoAdministrativo) {
+          await Auth.logAction({ tipo: 'acceso_admin', descripcion: `Acceso administrativo ${accesoAdministrativo ? 'designado' : 'retirado'} para ${nombre} (${placa}) por el Ministro.`, registroAfectado: placa, usuarioId: user.id, usuarioNombre: user.nombre });
         }
         App.showNotice(pageAlert, 'success', 'Funcionario actualizado correctamente.');
       } else {
         const code = Auth.generateActivationCode();
         const record = {
-          nombre, placa, rango, division,
+          nombre, placa, rango, division, correo, accesoAdministrativo,
           estadoCuenta,
           estadoActivacion: 'Pendiente',
           activationCode: code,
