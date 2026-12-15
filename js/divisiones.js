@@ -19,7 +19,10 @@
     const staff = funcionarios.filter(f=>f.division===d.nombre);
     const enServicio = turnos.filter(t=>t.estado==='activo' && t.division===d.nombre).length;
     const arrests = arrestos.filter(a=>a.division===d.nombre).length;
-    const director = staff.find(f=>f.rango==='Director' || f.rango==='Director General' || f.rango==='Ministro de Seguridad Pública');
+    const rankOrder = (Auth.RANKS||[]).reduce((m,r,i)=> (m[r]=i,m), {});
+    const director = staff
+      .filter(f => ['Ministro de Seguridad Pública','Comisario','Comisionado','Comandante','Capitán','Intendente','Subintendente'].includes(f.rango))
+      .sort((a,b)=> (rankOrder[a.rango] ?? 999) - (rankOrder[b.rango] ?? 999))[0] || null;
     const nomina = staff.slice().sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')).slice(0,5);
     return { ...d, total: staff.length, enServicio, arrests, director, nomina };
   });

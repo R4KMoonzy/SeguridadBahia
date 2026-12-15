@@ -12,17 +12,19 @@
     'SVA – Servicio de Vigilancia Aérea',
     'UMT – Unidad Médica Táctica'
   ];
+  // Jerarquía oficial Fuerza Pública (de mayor a menor) + autoridad ministerial del sistema
   const RANKS = [
     'Ministro de Seguridad Pública',
-    'Director General',
-    'Subdirector General',
-    'Director',
-    'Subdirector',
-    'Jefe de Sección',
-    'Inspector',
+    'Comisario',
+    'Comisionado',
+    'Comandante',
+    'Capitán',
+    'Intendente',
+    'Subintendente',
     'Sargento',
-    'Cabo',
-    'Oficial'
+    'Inspector',
+    'Agente 1',
+    'Agente 2'
   ];
 
   function nowISO() { return new Date().toISOString(); }
@@ -126,16 +128,19 @@
   function roleOf(user) {
     if (!user) return 'none';
     if (user.rango === 'Ministro de Seguridad Pública') return 'ministro';
-    if (user.rango === 'Director General' || user.rango === 'Subdirector General') return 'direccion';
-    if (user.rango === 'Director' || user.rango === 'Subdirector') return 'jefe_division';
+    if (hasAdminAccess(user)) return 'alto_mando';
+    // Jerarquía operativa (mandos intermedios)
+    const jefes = new Set(['Comisario','Comisionado','Comandante','Capitán','Intendente','Subintendente']);
+    if (jefes.has(user.rango)) return 'jefe_division';
     return 'oficial';
   }
   function isMinistro(user) { return roleOf(user) === 'ministro'; }
   function hasAdminAccess(user) {
     if (!user) return false;
     if (isMinistro(user)) return true;
+    // Acceso administrativo SOLO por designación explícita del Ministro
     if (user.accesoAdministrativo === true) return true;
-    // Compatibilidad: DG/SubDG existentes
+    // Compatibilidad con registros antiguos ya existentes
     if (user.rango === 'Director General' || user.rango === 'Subdirector General') return true;
     return false;
   }
@@ -153,7 +158,8 @@
   function canManageAccess(user) { return isMinistro(user); }
   function canManagePersonnel(user) { return hasAdminAccess(user); }
   function canViewDiscipline(user) {
-    return isDireccion(user) || user.rango === 'Inspector';
+    // Acceso disciplinario sensible: Ministro o altos mandos designados
+    return hasAdminAccess(user);
   }
 
   async function logAction(action) {

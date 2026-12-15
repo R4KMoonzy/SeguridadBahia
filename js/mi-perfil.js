@@ -23,7 +23,8 @@
   const mySanc = sanciones.filter(s => s.funcionarioId === user.id || Auth.normalizePlaca(s.placa) === Auth.normalizePlaca(user.placa));
 
   const canEditInstitutional = Auth.isMinistro(user);
-  const cargoLocked = !canEditInstitutional && (user.rango === 'Ministro de Seguridad Pública' || user.rango === 'Director General' || user.rango === 'Subdirector General');
+  // Datos institucionales los define el Ministro. Oficiales pueden actualizar solo contacto.
+  const cargoLocked = !canEditInstitutional;
   const estadoFicha = (user.nombre && user.placa && user.rango && user.division) ? 'Completa' : 'Pendiente';
   const vinculada = (user.estadoActivacion === 'Activada' && user.passwordHash) ? 'Vinculada' : 'Pendiente';
 
