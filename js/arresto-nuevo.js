@@ -41,8 +41,18 @@
               <p class="hint">Si llegó desde acceso rápido, el nombre ya viene prellenado.</p>
             </div>
             <div class="form-group">
-              <label for="motivo">Motivo del arresto *</label>
-              <input type="text" id="motivo" required placeholder="Ej: Robo en grado de tentativa, alteración del orden público...">
+              <label for="delitoSearch">Delitos / motivos del arresto *</label>
+              <div class="delito-picker">
+                <div class="input-wrap" style="margin-bottom:10px;">
+                  <span class="input-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+                  <input type="search" id="delitoSearch" placeholder="Buscar delito (ej: robo, agresión, drogas...)">
+                </div>
+                <div class="delito-selected" id="delitosSelected">
+                  <span class="small muted" id="delitosEmpty">No has seleccionado delitos todavía.</span>
+                </div>
+                <div class="delito-list" id="delitosList"></div>
+                <p class="hint" style="margin-top:8px;">Selecciona uno o varios delitos. Puedes buscar y agregar varios.</p>
+              </div>
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -104,16 +114,67 @@
   const pad=n=>String(n).padStart(2,'0');
   $('#hora').value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
+  // Delitos (selección múltiple)
+  const selected = new Set();
+  const DELITOS = TurnoShared.DELITOS || [];
+  function renderDelitos(){
+    const term = ($('#delitoSearch').value || '').trim().toLowerCase();
+    const list = $('#delitosList');
+    const filtered = DELITOS.filter(d => !term || d.toLowerCase().includes(term));
+    list.innerHTML = filtered.map(d => {
+      const on = selected.has(d);
+      return `<button type="button" class="delito-item ${on?'selected':''}" data-delito="${Auth.escapeHtml(d)}">
+        <span class="delito-check">${on ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7"/></svg>' : ''}</span>
+        <span>${Auth.escapeHtml(d)}</span>
+      </button>`;
+    }).join('') || `<div class="small muted" style="padding:12px;">No se encontraron delitos con esa búsqueda.</div>`;
+
+    list.querySelectorAll('[data-delito]').forEach(btn => btn.addEventListener('click', () => {
+      const d = btn.getAttribute('data-delito');
+      // decode html entities by finding original
+      const real = DELITOS.find(x => Auth.escapeHtml(x) === d) || d;
+      if (selected.has(real)) selected.delete(real); else selected.add(real);
+      renderDelitos();
+      renderSelected();
+    }));
+  }
+  function renderSelected(){
+    const wrap = $('#delitosSelected');
+    const items = Array.from(selected);
+    if (!items.length) {
+      wrap.innerHTML = '<span class="small muted" id="delitosEmpty">No has seleccionado delitos todavía.</span>';
+      return;
+    }
+    wrap.innerHTML = items.map(d => `
+      <span class="delito-tag">
+        <span>${Auth.escapeHtml(d)}</span>
+        <button type="button" class="delito-tag-x" data-remove-delito="${Auth.escapeHtml(d)}" aria-label="Quitar">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </span>`).join('');
+    wrap.querySelectorAll('[data-remove-delito]').forEach(b => b.addEventListener('click', () => {
+      const d = b.getAttribute('data-remove-delito');
+      const real = DELITOS.find(x => Auth.escapeHtml(x) === d) || d;
+      selected.delete(real);
+      renderDelitos();
+      renderSelected();
+    }));
+  }
+  $('#delitoSearch').addEventListener('input', renderDelitos);
+  renderDelitos();
+  renderSelected();
+
   $('#form').addEventListener('submit', async (e)=>{
     e.preventDefault();
     const persona = TurnoShared.normalizeName($('#persona').value);
-    const motivo = $('#motivo').value.trim();
+    const delitos = Array.from(selected);
+    const motivo = delitos.join(', ');
     const fecha = $('#fecha').value;
     const hora = $('#hora').value;
     const descripcion = $('#descripcion').value.trim();
     const observaciones = $('#observaciones').value.trim();
-    if(!persona || !motivo || !fecha || !hora || !descripcion){
-      App.showNotice('#pageAlert','error','Complete todos los campos obligatorios (*).');
+    if(!persona || !delitos.length || !fecha || !hora || !descripcion){
+      App.showNotice('#pageAlert','error','Complete todos los campos obligatorios (*) y seleccione al menos un delito.');
       return;
     }
     const btn = $('#btnSave');
@@ -128,6 +189,7 @@
         persona,
         personaKey: persona.toLowerCase(),
         motivo,
+        delitos,
         fecha,
         hora,
         fechaHora,

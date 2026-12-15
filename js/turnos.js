@@ -140,14 +140,15 @@
       $('#emptyActivos').classList.add('hidden');
       tbodyA.innerHTML = activos.map(t=>{
         const dur = TurnoShared.fmtDur(TurnoShared.diffMs(t.inicio, new Date().toISOString()));
-        const canEnd = (t.funcionarioId === user.id) || Auth.isMinistro(user) || (Auth.isJefeDivision(user) && t.division===user.division) || (Auth.isDireccion(user) && Auth.canSeeAll(user));
+        const isOwner = t.funcionarioId === user.id;
+        const canEnd = isOwner || Auth.hasAdminAccess(user); // solo el oficial que lo activó o un alto mando
         return `<tr>
           <td><span class="cell-main">${Auth.escapeHtml(t.nombre||'—')}</span><span class="cell-sub">${Auth.escapeHtml(t.placa||'')} · ${Auth.escapeHtml(t.rango||'')}</span></td>
           <td><span class="badge badge-navy">${Auth.escapeHtml(TurnoShared.divisionSigla(t.division))}</span> <span class="small muted">${Auth.escapeHtml(App.fmtDivisionShort(t.division))}</span></td>
           <td>${Auth.escapeHtml(Auth.fmtDateTime(t.inicio))}</td>
           <td style="font-weight:700; color:var(--navy);">${Auth.escapeHtml(dur)}</td>
           <td><span class="badge badge-success">En servicio</span></td>
-          <td>${canEnd ? `<button class="btn btn-danger btn-sm" data-end="${t.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg><span>Finalizar turno</span></button>` : '<span class="muted small">—</span>'}</td>
+          <td>${canEnd ? `<button class="btn btn-danger btn-sm" data-end="${t.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg><span>${isOwner ? 'Finalizar mi turno' : 'Finalizar turno (alto mando)'}</span></button>` : '<span class="muted small">Solo el oficial</span>'}</td>
         </tr>`;
       }).join('');
       tbodyA.querySelectorAll('[data-end]').forEach(btn=>btn.addEventListener('click', ()=>endTurno(btn.dataset.end)));
@@ -172,11 +173,18 @@
   async function endTurno(id){
     const t = turnos.find(x=>x.id===id);
     if(!t) return;
-    if(!confirm(`¿Finalizar el turno de ${t.nombre} (${t.placa})?`)) return;
+    const isOwner = t.funcionarioId === user.id;
+    const canEnd = isOwner || Auth.hasAdminAccess(user);
+    if(!canEnd){
+      App.showNotice('#pageAlert','error','Solo el oficial que activó el turno o un alto mando puede finalizarlo.');
+      return;
+    }
+    const label = isOwner ? 'tu turno' : `el turno de ${t.nombre} (${t.placa})`;
+    if(!confirm(`¿Finalizar ${label}?`)) return;
     const fin = new Date().toISOString();
     const durMs = TurnoShared.diffMs(t.inicio, fin);
     await DB.update('turnos', id, { estado:'finalizado', fin, duracionMs: durMs, duracionTexto: TurnoShared.fmtDur(durMs), finalizadoPor: user.nombre, finalizadoPorId: user.id });
-    await Auth.logAction({ tipo:'turno', descripcion:`Turno finalizado: ${t.nombre} (${t.placa}). Duración: ${TurnoShared.fmtDur(durMs)}.`, registroAfectado:t.placa, usuarioId:user.id, usuarioNombre:user.nombre });
+    await Auth.logAction({ tipo:'turno', descripcion:`Turno finalizado: ${t.nombre} (${t.placa}). Duración: ${TurnoShared.fmtDur(durMs)}. Finalizado por: ${user.nombre} (${user.placa||'—'}).`, registroAfectado:t.placa, usuarioId:user.id, usuarioNombre:user.nombre });
     turnos = await DB.getAll('turnos');
     render();
     App.showNotice('#pageAlert','success','Turno finalizado correctamente.');

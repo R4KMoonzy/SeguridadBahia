@@ -62,6 +62,7 @@
           <div class="toolbar-left">
             <div class="filter-group search"><label for="q">Buscar</label><input type="search" id="q" placeholder="Persona, registro, oficial o placa..."></div>
             <div class="filter-group"><label for="fDivision">División</label><select id="fDivision"><option value="">Todas las divisiones</option>${Auth.DIVISIONS.map(d=>`<option value="${Auth.escapeHtml(d)}">${Auth.escapeHtml(App.fmtDivisionShort(d))}</option>`).join('')}</select></div>
+            <div class="filter-group"><label for="fDelito">Delito</label><select id="fDelito"><option value="">Todos los delitos</option>${(TurnoShared.DELITOS||[]).map(d=>`<option value="${Auth.escapeHtml(d)}">${Auth.escapeHtml(d)}</option>`).join('')}</select></div>
             <div class="filter-group"><label for="fFecha">Fecha</label><input type="date" id="fFecha"></div>
           </div>
         </div>
@@ -133,10 +134,15 @@
     const term=$('#q').value.trim().toLowerCase();
     const div=$('#fDivision').value;
     const fecha=$('#fFecha').value;
+    const delito=$('#fDelito').value;
     let rows=scoped();
     if(div) rows=rows.filter(a=>a.division===div);
     if(fecha) rows=rows.filter(a=>(a.fecha|| (a.fechaHora||'').slice(0,10))===fecha);
-    if(term) rows=rows.filter(a=>`${a.persona||''} ${a.codigo||''} ${a.oficialNombre||''} ${a.oficialPlaca||''} ${a.motivo||''}`.toLowerCase().includes(term));
+    if(delito) rows=rows.filter(a=>{
+      const list = Array.isArray(a.delitos) ? a.delitos : String(a.motivo||'').split(',').map(s=>s.trim()).filter(Boolean);
+      return list.includes(delito) || (a.motivo||'').toLowerCase().includes(delito.toLowerCase());
+    });
+    if(term) rows=rows.filter(a=>`${a.persona||''} ${a.codigo||''} ${a.oficialNombre||''} ${a.oficialPlaca||''} ${a.motivo||''} ${(Array.isArray(a.delitos)?a.delitos.join(' '):'')}`.toLowerCase().includes(term));
     rows.sort((a,b)=>(b.fechaHora||'').localeCompare(a.fechaHora||''));
     return rows;
   }
@@ -162,6 +168,8 @@
       if(!a) return;
       $('#dCodigo').textContent = a.codigo || 'Registro';
       $('#dMeta').textContent = `${a.persona||''} · ${Auth.fmtDateTime(a.fechaHora)}`;
+      const delitos = Array.isArray(a.delitos) && a.delitos.length ? a.delitos : String(a.motivo||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const delitosHtml = delitos.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;">${delitos.map(d=>`<span class="badge badge-neutral" style="background:#f4f7fa;">${Auth.escapeHtml(d)}</span>`).join('')}</div>` : Auth.escapeHtml(a.motivo||'—');
       $('#dBody').innerHTML = `
         <div class="detail-grid">
           <div class="detail-item"><span class="detail-label">Código</span><div class="detail-value">${Auth.escapeHtml(a.codigo||'—')}</div></div>
@@ -171,7 +179,7 @@
           <div class="detail-item"><span class="detail-label">Oficial responsable</span><div class="detail-value">${Auth.escapeHtml(a.oficialNombre||'—')} (${Auth.escapeHtml(a.oficialPlaca||'')})</div></div>
           <div class="detail-item"><span class="detail-label">Rango</span><div class="detail-value">${Auth.escapeHtml(a.oficialRango||'—')}</div></div>
         </div>
-        <div class="detail-block"><span class="detail-label">Motivo del arresto</span><div class="detail-value">${Auth.escapeHtml(a.motivo||'—')}</div></div>
+        <div class="detail-block"><span class="detail-label">Delitos / motivos</span><div class="detail-value">${delitosHtml}</div></div>
         <div class="detail-block"><span class="detail-label">Descripción de los hechos</span><div class="detail-value" style="white-space:pre-wrap; line-height:1.75;">${Auth.escapeHtml(a.descripcion||'—')}</div></div>
         <div class="detail-block"><span class="detail-label">Observaciones adicionales</span><div class="detail-value" style="white-space:pre-wrap; line-height:1.75;">${Auth.escapeHtml(a.observaciones||'—')}</div></div>
         <div class="info-box muted mt-8">Registro inmutable: no puede eliminarse. Cualquier corrección posterior debe documentarse como un nuevo registro de enmienda en la bitácora administrativa.</div>`;
@@ -181,8 +189,7 @@
   }
 
   $('#qPersona').addEventListener('input', renderPersonas);
-  ['q','fDivision','fFecha'].forEach(id=>$('#'+id).addEventListener('input', render));
-  $('#fDivision').addEventListener('change', render);
+  ['q','fDivision','fFecha','fDelito'].forEach(id=>{ const el=$('#'+id); if(!el) return; el.addEventListener('input', render); el.addEventListener('change', render); });
   App.bindModalClosers();
   renderPersonas();
   render();

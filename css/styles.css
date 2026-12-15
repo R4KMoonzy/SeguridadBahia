@@ -1209,3 +1209,43 @@ select { cursor: pointer; }
   .modal-header, .modal-footer { padding-left: 18px; padding-right: 18px; }
   .auth-tabs { flex-direction: column; }
 }
+
+/* ===== Delitos picker (arresto) ===== */
+.delito-picker { display:block; }
+.delito-selected{
+  display:flex; flex-wrap:wrap; gap:8px;
+  min-height:44px; padding:10px 12px;
+  border:1px dashed #ccd8e5; border-radius:var(--radius-sm);
+  background:#fbfcfd; margin-bottom:10px;
+}
+.delito-tag{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 10px; border-radius:999px;
+  background:var(--navy-soft); color:var(--navy);
+  font-size:12px; font-weight:600; line-height:1.2;
+}
+.delito-tag-x{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px; border:none; background:transparent; color:#5f6f82;
+  border-radius:50%; padding:0; cursor:pointer;
+}
+.delito-tag-x:hover{ background:rgba(15,33,55,.08); color:var(--danger); }
+.delito-list{
+  max-height:280px; overflow:auto; border:1px solid var(--line);
+  border-radius:var(--radius-sm); background:#fff;
+}
+.delito-item{
+  width:100%; display:flex; align-items:flex-start; gap:10px;
+  padding:10px 12px; border:none; border-bottom:1px solid var(--line-light);
+  background:#fff; color:var(--text); text-align:left; cursor:pointer;
+  font-size:13px; line-height:1.45;
+}
+.delito-item:last-child{ border-bottom:none; }
+.delito-item:hover{ background:#f7f9fb; }
+.delito-item.selected{ background:#eef4fa; color:var(--navy); }
+.delito-check{
+  width:18px; height:18px; margin-top:1px; flex:0 0 18px;
+  border:1px solid #b9c8d8; border-radius:4px; background:#fff;
+  display:inline-flex; align-items:center; justify-content:center; color:var(--navy);
+}
+.delito-item.selected .delito-check{ background:var(--navy); border-color:var(--navy); color:#fff; }

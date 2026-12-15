@@ -213,7 +213,15 @@
   async function endTurno(state) {
     const { turnos } = state;
     const t = turnos.find(x => x.funcionarioId === user.id && x.estado === 'activo');
-    if (!t) return;
+    if (!t) {
+      App.showNotice('#pageAlert','error','No tienes un turno activo propio para finalizar.');
+      return;
+    }
+    // Seguridad: en dashboard solo el dueño puede finalizar su propio turno
+    if (t.funcionarioId !== user.id && !Auth.hasAdminAccess(user)) {
+      App.showNotice('#pageAlert','error','Solo el oficial que activó el turno o un alto mando puede finalizarlo.');
+      return;
+    }
     const fin = new Date().toISOString();
     const duracionMs = TurnoShared.diffMs(t.inicio, fin);
     await DB.update('turnos', t.id, { estado:'finalizado', fin, duracionMs, duracionTexto: TurnoShared.fmtDur(duracionMs), finalizadoPor:user.nombre, finalizadoPorId:user.id });
