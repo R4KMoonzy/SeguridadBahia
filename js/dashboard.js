@@ -12,12 +12,12 @@
   let mounted = false;
 
   async function load() {
-    const [funcionarios, turnos, arrestos] = await Promise.all([
-      DB.getAll('funcionarios'),
+    // Carga mínima para reducir lecturas en Firestore
+    const [turnos, arrestos] = await Promise.all([
       DB.getAll('turnos'),
       DB.getAll('arrestos')
     ]);
-    return { funcionarios, turnos, arrestos };
+    return { turnos, arrestos };
   }
 
   function esc(s){ return Auth.escapeHtml(s); }

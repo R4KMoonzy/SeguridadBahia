@@ -125,16 +125,7 @@
     return user;
   }
 
-  function roleOf(user) {
-    if (!user) return 'none';
-    if (user.rango === 'Ministro de Seguridad Pública') return 'ministro';
-    if (hasAdminAccess(user)) return 'alto_mando';
-    // Jerarquía operativa (mandos intermedios)
-    const jefes = new Set(['Comisario','Comisionado','Comandante','Capitán','Intendente','Subintendente']);
-    if (jefes.has(user.rango)) return 'jefe_division';
-    return 'oficial';
-  }
-  function isMinistro(user) { return roleOf(user) === 'ministro'; }
+  function isMinistro(user) { return !!user && user.rango === 'Ministro de Seguridad Pública'; }
   function hasAdminAccess(user) {
     if (!user) return false;
     if (isMinistro(user)) return true;
@@ -143,6 +134,15 @@
     // Compatibilidad con registros antiguos ya existentes
     if (user.rango === 'Director General' || user.rango === 'Subdirector General') return true;
     return false;
+  }
+  function roleOf(user) {
+    if (!user) return 'none';
+    if (isMinistro(user)) return 'ministro';
+    if (hasAdminAccess(user)) return 'alto_mando';
+    // Jerarquía operativa (mandos intermedios)
+    const jefes = new Set(['Comisario','Comisionado','Comandante','Capitán','Intendente','Subintendente']);
+    if (jefes.has(user.rango)) return 'jefe_division';
+    return 'oficial';
   }
   function isAltoMando(user) { return hasAdminAccess(user); }
   function isDireccion(user) { return hasAdminAccess(user); }
