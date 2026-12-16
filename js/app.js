@@ -103,7 +103,7 @@
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-          <img src="../assets/emblem.svg" alt="Escudo MSP" class="emblem">
+          <img src="../assets/logofp.png" alt="Fuerza Pública" class="emblem" onerror="this.style.display='none'">
           <div>
             <p class="brand-name">Fuerza Pública</p>
             <span class="brand-sub">Control operativo</span>
@@ -252,7 +252,7 @@
         <div style="max-width:760px;width:100%;background:#fff;border:1px solid #dbe4ee;border-radius:14px;box-shadow:0 8px 28px rgba(15,33,55,.08);overflow:hidden;">
           <div style="padding:22px 24px;border-bottom:1px solid #e8edf3;background:#fbfcfd;">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="../assets/emblem.svg" alt="Escudo" style="width:46px;height:46px;">
+              <img src="../assets/logofp.png" alt="Logo" style="width:46px;height:46px;" onerror="this.style.display='none'">
               <div>
                 <div style="font-size:12px;color:#a8862f;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Fuerza Pública</div>
                 <h2 style="margin:4px 0 0;font-size:22px;color:#0f2137;">No se pudo cargar la página</h2>
