@@ -1249,3 +1249,12 @@ select { cursor: pointer; }
   display:inline-flex; align-items:center; justify-content:center; color:var(--navy);
 }
 .delito-item.selected .delito-check{ background:var(--navy); border-color:var(--navy); color:#fff; }
+
+/* ===== Mini stats / section blocks ===== */
+.section-block{display:block;}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.mini-stat{padding:14px;border:1px solid var(--line-light);border-radius:8px;background:#fbfcfd;}
+.mini-stat-label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;line-height:1.4;}
+.mini-stat-value{display:block;font-size:28px;line-height:1.1;font-weight:800;color:var(--navy);}
+@media (max-width:640px){.mini-stats{grid-template-columns:1fr;}}

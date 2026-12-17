@@ -26,9 +26,27 @@
     const { turnos, arrestos } = state;
     const myActive = turnos.find(t => t.funcionarioId === user.id && t.estado === 'activo');
     const activos = turnos.filter(t => t.estado === 'activo').sort((a,b)=>(b.inicio||'').localeCompare(a.inicio||''));
-    const turnosIniciados = turnos.length;
-    const turnosFinalizados = turnos.filter(t => t.estado === 'finalizado').length;
-    const arrestosRegistrados = arrestos.length;
+
+    // Estadísticas por alcance
+    const deptTurnos = turnos; // todo el departamento/sistema
+    const deptActivos = activos;
+    const deptTurnosIniciados = deptTurnos.length;
+    const deptTurnosFinalizados = deptTurnos.filter(t => t.estado === 'finalizado').length;
+    const deptArrestosRegistrados = arrestos.length;
+
+    const myDivision = user.division || '';
+    const divTurnos = myDivision ? turnos.filter(t => t.division === myDivision) : [];
+    const divActivos = activos.filter(t => t.division === myDivision);
+    const divArrestos = myDivision ? arrestos.filter(a => a.division === myDivision) : [];
+
+    const myTurnos = turnos.filter(t => t.funcionarioId === user.id);
+    const myArrestos = arrestos.filter(a => a.oficialId === user.id);
+    const myServiceMs = myTurnos.reduce((sum, t) => {
+      if (t.duracionMs) return sum + t.duracionMs;
+      if (t.estado === 'activo' && t.inicio) return sum + TurnoShared.diffMs(t.inicio, new Date().toISOString());
+      if (t.inicio && t.fin) return sum + TurnoShared.diffMs(t.inicio, t.fin);
+      return sum;
+    }, 0);
 
     const divCards = Auth.DIVISIONS.map(div => {
       const count = activos.filter(t => t.division === div).length;
@@ -106,17 +124,57 @@
         </div>
       </div>
 
+      <div class="section-block mb-16">
+        <div class="section-head">
+          <div>
+            <h3 style="margin:0; font-size:16px; color:var(--navy);">Estadísticas del departamento (Fuerza Pública)</h3>
+            <p class="small muted" style="margin:4px 0 0;">Totales generales de todo el departamento/sistema.</p>
+          </div>
+        </div>
+      </div>
       <div class="stats-grid">
-        <div class="stat-card"><div><span class="stat-label">Funcionarios en servicio</span><span class="stat-value">${activos.length}</span><span class="stat-meta">Turnos activos ahora</span></div><div class="stat-icon green">${App.icon('users')}</div></div>
-        <div class="stat-card"><div><span class="stat-label">Turnos iniciados</span><span class="stat-value">${turnosIniciados}</span><span class="stat-meta">Registros totales</span></div><div class="stat-icon navy">${App.icon('clock')}</div></div>
-        <div class="stat-card"><div><span class="stat-label">Turnos finalizados</span><span class="stat-value">${turnosFinalizados}</span><span class="stat-meta">Cierres registrados</span></div><div class="stat-icon gold">${App.icon('history')}</div></div>
-        <div class="stat-card"><div><span class="stat-label">Arrestos registrados</span><span class="stat-value">${arrestosRegistrados}</span><span class="stat-meta">Total en sistema</span></div><div class="stat-icon red">${App.icon('arrest')}</div></div>
+        <div class="stat-card"><div><span class="stat-label">Funcionarios en servicio (departamento)</span><span class="stat-value">${deptActivos.length}</span><span class="stat-meta">Turnos activos ahora en todo el departamento</span></div><div class="stat-icon green">${App.icon('users')}</div></div>
+        <div class="stat-card"><div><span class="stat-label">Turnos iniciados (departamento)</span><span class="stat-value">${deptTurnosIniciados}</span><span class="stat-meta">Registros totales de turnos en todo el departamento</span></div><div class="stat-icon navy">${App.icon('clock')}</div></div>
+        <div class="stat-card"><div><span class="stat-label">Turnos finalizados (departamento)</span><span class="stat-value">${deptTurnosFinalizados}</span><span class="stat-meta">Cierres de turno registrados en todo el departamento</span></div><div class="stat-icon gold">${App.icon('history')}</div></div>
+        <div class="stat-card"><div><span class="stat-label">Arrestos registrados (departamento)</span><span class="stat-value">${deptArrestosRegistrados}</span><span class="stat-meta">Total de arrestos registrados en todo el departamento</span></div><div class="stat-icon red">${App.icon('arrest')}</div></div>
       </div>
 
       <div class="grid-2 mt-24">
         <div class="card">
           <div class="card-header">
-            <div><h3>Funcionarios en servicio</h3><p>Personal con turno activo en tiempo real.</p></div>
+            <div><h3>Estadísticas de mi división</h3><p>${esc(App.fmtDivisionShort(myDivision) || 'Sin división asignada')} · Resumen de tu unidad.</p></div>
+            <span class="badge badge-navy">${esc(TurnoShared.divisionSigla(myDivision))}</span>
+          </div>
+          <div class="card-body">
+            <div class="mini-stats">
+              <div class="mini-stat"><span class="mini-stat-label">En servicio (mi división)</span><span class="mini-stat-value">${divActivos.length}</span></div>
+              <div class="mini-stat"><span class="mini-stat-label">Turnos iniciados (mi división)</span><span class="mini-stat-value">${divTurnos.length}</span></div>
+              <div class="mini-stat"><span class="mini-stat-label">Turnos finalizados (mi división)</span><span class="mini-stat-value">${divTurnos.filter(t=>t.estado==='finalizado').length}</span></div>
+              <div class="mini-stat"><span class="mini-stat-label">Arrestos registrados (mi división)</span><span class="mini-stat-value">${divArrestos.length}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><h3>Mis estadísticas (oficial)</h3><p>Resumen personal de tu actividad operativa.</p></div>
+            <a class="btn btn-ghost btn-sm" href="mis-estadisticas.html">Ver detalle</a>
+          </div>
+          <div class="card-body">
+            <div class="mini-stats">
+              <div class="mini-stat"><span class="mini-stat-label">Mis turnos iniciados</span><span class="mini-stat-value">${myTurnos.length}</span></div>
+              <div class="mini-stat"><span class="mini-stat-label">Mis turnos finalizados</span><span class="mini-stat-value">${myTurnos.filter(t=>t.estado==='finalizado').length}</span></div>
+              <div class="mini-stat"><span class="mini-stat-label">Tiempo total en servicio</span><span class="mini-stat-value" style="font-size:20px;">${esc(TurnoShared.fmtDur(myServiceMs))}</span></div>
+              <div class="mini-stat"><span class="mini-stat-label">Mis arrestos registrados</span><span class="mini-stat-value">${myArrestos.length}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-24">
+        <div class="card">
+          <div class="card-header">
+            <div><h3>Funcionarios en servicio (departamento)</h3><p>Personal con turno activo en tiempo real en todo el departamento.</p></div>
             <a class="btn btn-ghost btn-sm" href="turnos.html">Ver control de turnos</a>
           </div>
           <div class="card-body">
@@ -145,7 +203,7 @@
 
         <div class="card">
           <div class="card-header">
-            <div><h3>Divisiones</h3><p>Funcionarios en servicio por unidad.</p></div>
+            <div><h3>Divisiones (departamento)</h3><p>Funcionarios en servicio por unidad en todo el departamento.</p></div>
             <a class="btn btn-ghost btn-sm" href="divisiones.html">Ver divisiones</a>
           </div>
           <div class="card-body">
